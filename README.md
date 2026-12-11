@@ -42,4 +42,3 @@ Cada lección abre con el resumen original de la conversación sobre el contenid
 | Horizonte | Duración de referencia humana de las tareas para un umbral de éxito, en el estudio METR |
 | Punto porcentual | Diferencia absoluta entre porcentajes |
 
-Descomprime el ZIP y abre este archivo. Mantén la carpeta `figuras` junto a los Markdown para que se vean los gráficos. El anexo usa cifras publicadas y distingue la comparación empírica del diseño de una posible evaluación adicional.
