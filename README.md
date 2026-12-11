@@ -4,6 +4,8 @@ Guía de estudio en castellano de los nueve vídeos publicados por Stanford Onli
 
 [Programa oficial y lecturas](https://cs329a.stanford.edu/)
 
+Cada lección abre con el resumen original de la conversación sobre el contenido del vídeo, un desarrollo ampliado, ejemplos didácticos y un índice completo de capítulos del vídeo con enlaces temporales.
+
 ## Índice
 
 | Capítulo | Contenido |

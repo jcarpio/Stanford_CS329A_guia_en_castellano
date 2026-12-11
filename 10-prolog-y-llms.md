@@ -78,3 +78,34 @@ Con los hechos «Ana supervisa a Bea» y «Bea supervisa a Carla», una regla re
 5. **Comparar pares.** Conservar la predicción de ambos sistemas por pregunta. Calcular un intervalo por remuestreo emparejado o aplicar McNemar a los desacuerdos binarios. Informar por dominio y dificultad, y seguir el mismo criterio de cómputo entre métodos.
 
 **Conclusión.** La evidencia de la tabla favorece a Prolog en el experimento aritmético estudiado. La extrapolación a agentes completos exige una evaluación que controle el acceso a herramientas y mida también la traducción al formalismo. En un sistema híbrido, el LLM puede aportar interpretación semántica y Prolog puede aportar deducción o cálculo comprobable sobre una representación explícita.
+
+## Lectura adicional de los resultados
+
+La mayor diferencia absoluta de la tabla entre Prolog sin el aumento PROPER y CoT aparece en CodeLlama sobre GSM-HARD: **41,6 % frente a 13,9 %, +27,7 puntos**. En GSM8K ese mismo modelo mejora **17,5 puntos**. Mistral parte de la puntuación textual más alta y conserva la mejor precisión absoluta del estudio. Esto distingue dos preguntas: qué método da el mayor incremento para un modelo y qué sistema alcanza la mayor precisión final.
+
+GSM-HARD estresa el cálculo con números mayores manteniendo una estructura de problemas relacionada con GSM8K. El contraste ayuda a localizar un tipo de fallo del razonamiento textual. Para investigar el efecto específico del lenguaje Prolog habría que añadir un control con un intérprete alternativo, pues ambos sistemas podrían descargar operaciones aritméticas en un motor exacto.
+
+### Ejemplo hipotético de comparación emparejada
+
+Supongamos 100 problemas y estos resultados, inventados solo para ilustrar el método.
+
+| Mismo problema en ambos sistemas | Número |
+|---|---:|
+| Ambos aciertan | 55 |
+| Solo acierta el agente con Prolog | 15 |
+| Solo acierta el agente sin Prolog | 5 |
+| Ambos fallan | 25 |
+
+La precisión sería 70 % y 60 %, respectivamente. La diferencia es de 10 puntos y depende de los **20 casos discordantes**, que un análisis emparejado aprovecha. Si se publican únicamente las dos medias, se pierde la información sobre cuáles son los casos que cambian. Esta tabla no se ha usado en los gráficos.
+
+### Diagnóstico de fallos por capa
+
+| Observación | Pregunta que conviene resolver |
+|---|---|
+| El programa se ejecuta y devuelve un número equivocado | ¿La formalización conserva las relaciones del enunciado? |
+| El programa es correcto con los hechos conocidos pero omite uno | ¿Falló la recuperación de hechos o su traducción? |
+| Prolog devuelve varias soluciones | ¿La pregunta admite varias respuestas o falta una condición? |
+| El agente verbaliza un resultado distinto del devuelto por el motor | ¿La etapa final copia el valor y conserva sus unidades? |
+| El LLM textual acierta y el programa no se ejecuta | ¿Puede una revisión guiada por el diagnóstico recuperar el caso dentro del presupuesto? |
+
+Para separar esos efectos, una evaluación puede conservar en cada fila el enunciado, la versión del modelo, el programa o respuesta textual, el resultado del intérprete, la respuesta final y la etiqueta de error. Los casos con ambigüedad se pueden anotar con un criterio explícito de abstención. Los resultados del estudio original siguen siendo la referencia empírica de los gráficos de este anexo.

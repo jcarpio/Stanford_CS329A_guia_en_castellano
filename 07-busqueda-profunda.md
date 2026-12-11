@@ -2,6 +2,30 @@
 
 [Índice](README.md) · [Vídeo](https://www.youtube.com/watch?v=Uni9dqyuuDM)
 
+## Resumen original de la lección
+
+La [séptima clase de Stanford CS329A, *Self-Improvement and Deep Research Agents*](https://www.youtube.com/watch?v=Uni9dqyuuDM), explora **dos formas de mejorar un agente mediante búsqueda**. AlphaCode busca una solución entre programas que el propio modelo genera. Search‑o1 busca evidencia externa y usa lo que encuentra para decidir qué necesita investigar después.
+
+| Minuto | Tema | Qué muestra la clase |
+|---|---|---|
+| [1:11](https://www.youtube.com/watch?v=Uni9dqyuuDM&t=71s) | **AlphaCode · Buscar entre soluciones** | Para un problema de programación competitiva, genera muchos programas, descarta los que fallan las pruebas disponibles y agrupa los restantes según cómo se comportan con entradas de prueba. Así conserva unas pocas soluciones diversas y evita gastar los envíos en variantes que se comportan igual. |
+| [30:07](https://www.youtube.com/watch?v=Uni9dqyuuDM&t=1807s) | **AlphaCode 2 · Mejor generación y selección** | Combina modelos más capaces, un muestreo más diverso y un evaluador que ordena las soluciones. En la comparación mostrada, **unas 100 muestras de AlphaCode 2 igualaron la tasa de resolución que AlphaCode alcanzaba con un millón**. Con un millón de muestras en ambos sistemas, la tasa pasó del 25 % al 43 %. |
+| [46:49](https://www.youtube.com/watch?v=Uni9dqyuuDM&t=2809s) | **Search‑o1 · Buscar evidencia en varias rondas** | El agente detecta qué información le falta, formula una consulta y analiza los documentos recuperados para extraer lo pertinente. Después puede reformular la búsqueda según la evidencia obtenida. Ese ciclo permite resolver preguntas cuya respuesta exige conectar información dispersa en varias fuentes. |
+| [1:08:59](https://www.youtube.com/watch?v=Uni9dqyuuDM&t=4139s) | **Confianza y alucinaciones** | La probabilidad que el modelo asigna a sus propios tokens puede estar mal calibrada respecto al acierto real. Una respuesta que el modelo genera con mucha confianza puede necesitar comprobación externa. |
+
+**La conexión con las clases anteriores está en cómo se emplea el siguiente intento.** En AlphaCode 2, mejorar los candidatos y su selección reduce cuántos intentos hacen falta. En Search‑o1, cada resultado ayuda a formular una consulta más precisa. En ambos casos, la búsqueda mejora cuando el sistema puede aprovechar lo que ya ha encontrado.
+
+## Esquema de la lección
+
+La clase presenta dos formas de búsqueda. **AlphaCode** explora el espacio de programas que genera un modelo. Filtra por ejecución, agrupa programas con comportamiento similar y elige qué soluciones enviar. **Search‑o1** explora fuentes externas durante una trayectoria de razonamiento. Cada resultado puede aportar evidencia o revelar la necesidad de otra consulta. El cierre analiza por qué la confianza del modelo requiere calibración empírica.
+
+| Pasaje | Tema | Qué se aprende |
+|---|---|---|
+| 1:11–22:36 | AlphaCode | El muestreo masivo solo resulta útil si quedan candidatos diversos y comprobables. |
+| 30:07 | AlphaCode 2 | Una generación y una selección mejores pueden igualar una tasa dada con menos muestras. |
+| 46:49 | Search‑o1 | Los huecos en la evidencia gobiernan búsquedas sucesivas. |
+| 1:08:59 | Confianza | La probabilidad asignada a la salida no está calibrada automáticamente como probabilidad de acierto. |
+
 ## AlphaCode: encontrar una solución entre programas generados
 
 El sistema muestrea programas, elimina los que fallan ejemplos disponibles y agrupa candidatos con comportamientos similares en entradas de prueba. Dos programas con sintaxis diferente pueden comportarse igual y ocupar un mismo grupo. La selección final utiliza un conjunto mucho menor y más diverso que el conjunto generado. En programación competitiva el objetivo es resolver el problema bajo un límite de envíos.
@@ -35,3 +59,28 @@ El debate final distingue fluidez, probabilidades de tokens y calibración empí
 - [Codeforces](https://codeforces.com/), plataforma de las comparativas de programación competitiva descritas.
 
 - [CodeMonkeys](https://arxiv.org/abs/2501.14723), [página del proyecto](https://scalingintelligence.stanford.edu/pubs/codemonkeys) y [repositorio](https://github.com/ScalingIntelligence/codemonkeys).
+
+## Desarrollo adicional
+
+### Del candidato compilable al candidato distinto
+
+El primer filtro en AlphaCode usa compilación y ejemplos del enunciado. Después se aplican entradas que ayudan a agrupar programas por sus salidas. Esta aproximación descubre redundancia funcional en los casos probados, aunque dos programas con las mismas respuestas en esas entradas pueden diferir en pruebas ocultas. AlphaCode 2 aprende una puntuación para seleccionar representantes de los grupos. La comparación que se presenta —aproximadamente 43 % frente a 25 % con un millón de muestras— corresponde al sistema completo y reúne generadores, datos y selección.
+
+**Ejemplo didáctico.** Cinco programas contienen tres estrategias. Cuatro superan el ejemplo inicial. Dos hacen exactamente lo mismo en las entradas generadas. Guardar un representante de ese grupo y los de otras estrategias ofrece mayor cobertura de soluciones que gastar el mismo número de envíos en las dos variantes redundantes.
+
+### De una búsqueda única a una investigación iterativa
+
+En una consulta complicada, recuperar muchos documentos de una vez puede introducir material no pertinente. Search‑o1 refina lo recuperado según la pregunta y la incertidumbre de la trayectoria antes de continuar. El agente puede resolver una relación, extraer la entidad intermedia y abrir después otra búsqueda. El producto final requiere relacionar la evidencia con las afirmaciones que se entregan.
+
+**Ejemplo.** Una pregunta cruza dos acontecimientos con nombres parecidos. Tras una primera consulta, el agente encuentra fechas inconsistentes. Una segunda busca por fecha y organizador. El agente conserva los pasajes que discriminan los dos casos y cita la fuente que avala el acontecimiento correcto.
+
+### Diagnóstico de confianza
+
+En una evaluación se pueden agrupar las salidas por confianza declarada. Si entre 40 respuestas con confianza cercana a 0,8 solo 20 son correctas, la frecuencia observada es 0,5. Si un sistema se abstiene en las consultas de menor confianza, hay que observar simultáneamente la cobertura y la precisión del resto. Las expresiones de duda en una trayectoria pueden cambiar con mejores fuentes, pero la disminución de esas expresiones no sustituye a verificar la respuesta.
+
+## Índice completo del vídeo
+
+- [0:00 · Introducción a la búsqueda de programas](https://www.youtube.com/watch?v=Uni9dqyuuDM&t=0s)
+- [1:11 · AlphaCode y AlphaCode 2](https://www.youtube.com/watch?v=Uni9dqyuuDM&t=71s)
+- [46:49 · Search‑o1 y búsqueda con agentes](https://www.youtube.com/watch?v=Uni9dqyuuDM&t=2809s)
+- [1:08:59 · Confianza y alucinaciones](https://www.youtube.com/watch?v=Uni9dqyuuDM&t=4139s)
